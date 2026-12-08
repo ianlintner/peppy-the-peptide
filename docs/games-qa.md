@@ -1,14 +1,18 @@
 # Games QA record
 
 Real-browser QA of every published game, the games hub and Daily Review, run 2026-11-23 against the
-committed `site/` (served by `python -m http.server`) in headless Chromium via Playwright 1.65.1 with
-axe-core 4.14.1 (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). Raw results:
-[qa/qa-results.json](qa/qa-results.json); screenshots of each game mount: [qa/screenshots/](qa/screenshots/).
+committed `site/` (served by `python -m http.server`) in headless Chromium and Firefox via Playwright
+1.65.1 with axe-core 4.14.1 (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). Raw results:
+[qa/qa-results-chromium.json](qa/qa-results-chromium.json),
+[qa/qa-results-firefox.json](qa/qa-results-firefox.json); screenshots of each game mount:
+[qa/chromium/screenshots/](qa/chromium/screenshots/) and [qa/firefox/screenshots/](qa/firefox/screenshots/).
 
 ## Result
 
-**PASS** on all 7 pages × 2 viewports (390 px, 1280 px): course map, the four lessons (six games),
-games hub, Daily Review.
+**PASS** on all 7 pages × 2 viewports (390 px, 1280 px) — 14 page-views per browser — in both
+Chromium and Firefox: course map, the four lessons (six games), games hub, Daily Review. Firefox
+produced no additional axe violations, focus-ring differences, reduced-motion findings or storage
+errors; the Chromium assertions are unchanged.
 
 | Check | Method | Result |
 |---|---|---|
@@ -42,27 +46,35 @@ Three-Axis Sorter. Bead Chain Builder has none. Reason and sources per item:
 ## Not covered
 
 - Real screen readers (NVDA/VoiceOver) were not run; axe checks names/roles/states, not speech output.
-- Only Chromium was exercised.
+- WebKit/Safari automation is not covered. Firefox and Chromium are the two engines exercised;
+  screenshots may differ in font rasterisation and focus-ring rendering, but all programmatic
+  checks (axe, focus-ring presence, reduced motion, keyboard reachability) pass identically.
 
 ## In CI
 
-The `browser-qa` job in `.github/workflows/site.yml` runs the same Chromium + axe pass and all three
-keyboard walkthroughs on every PR to `main` and on pushes to `main`. It installs pinned
-Playwright 1.65.1 and axe-core 4.14.1 into `$RUNNER_TEMP` (no `package.json` or lockfile is added to the
-repo), caches the Chromium browser download, serves `site/` on `127.0.0.1:8765` and uploads its
-`qa-out` JSON + screenshots as a 7-day artifact. It does not write to `docs/qa` in the checkout and
-runs separately from the fast `check` job, so a browser outage does not block docs-only PRs.
+The `browser-qa` job in `.github/workflows/site.yml` runs this QA pass on every PR to `main` and on
+pushes to `main`, as a two-leg matrix (`chromium`, `firefox`). Each leg installs only its own pinned
+Playwright browser (1.65.1) and axe-core 4.14.1 into `$RUNNER_TEMP` (no `package.json` or lockfile is
+added to the repo), caches that browser download under a version+browser key, serves `site/` on
+`127.0.0.1:8765` and uploads its labelled `qa-out` JSON + screenshots as a 7-day artifact
+(`browser-qa-chromium`, `browser-qa-firefox`). The standalone keyboard walkthroughs run in the
+Chromium leg only; the per-game keyboard pass inside `qa-browser.cjs` runs in both legs. The job does
+not write to `docs/qa` in the checkout and runs separately from the fast `check` job, so a browser
+outage does not block docs-only PRs.
 
 ## Rerun locally (same env vars the CI job supplies)
 
 ```sh
 npm install --prefix /tmp/qa playwright@1.65.1 axe-core@4.14.1 --no-save
 npx --prefix /tmp/qa playwright install chromium
+npx --prefix /tmp/qa playwright install firefox
 python scripts/build.py
 python -m http.server 8765 --bind 127.0.0.1 --directory site &
 export PLAYWRIGHT_MODULE=/tmp/qa/node_modules/playwright
 export AXE_PATH=/tmp/qa/node_modules/axe-core/axe.min.js
 node tests/qa-browser.cjs http://127.0.0.1:8765 qa-out
+PLAYWRIGHT_MODULE=/tmp/qa/node_modules/playwright AXE_PATH=/tmp/qa/node_modules/axe-core/axe.min.js \
+  node tests/qa-browser.cjs http://127.0.0.1:8765 qa-out --browser=firefox
 node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
 node tests/keyboard-walkthrough-claim-detective.cjs http://127.0.0.1:8765
 node tests/keyboard-walkthrough-games-4-5.cjs http://127.0.0.1:8765
