@@ -43,9 +43,18 @@ the six Tier-3 critique/evidence-gap items in each of Islet Dispatch, Relay Race
 Three-Axis Sorter. Bead Chain Builder has none. Reason and sources per item:
 [game-content-review.md](game-content-review.md).
 
+## Screen readers (owner-filled)
+
+Automated axe checks do not cover speech output. The manual
+[screen-reader checklist (NVDA + Firefox, VoiceOver + Safari)](screen-reader-check.md) lists the
+steps for all six games, the hub and Daily Review; its result rows are **not yet run** and are
+filled with dated evidence by Ian or his assigned tester. No agent has run NVDA or VoiceOver or
+invented results there.
+
 ## Not covered
 
-- Real screen readers (NVDA/VoiceOver) were not run; axe checks names/roles/states, not speech output.
+- Real screen readers (NVDA/VoiceOver) were not run in this automated pass; see the linked manual
+  checklist above. axe checks names/roles/states, not speech output.
 - WebKit/Safari automation is not covered. Firefox and Chromium are the two engines exercised;
   screenshots may differ in font rasterisation and focus-ring rendering, but all programmatic
   checks (axe, focus-ring presence, reduced motion, keyboard reachability) pass identically.
