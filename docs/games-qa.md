@@ -1,6 +1,6 @@
 # Games QA record
 
-Real-browser QA of every published game, the games hub and Daily Review, run 2026-12-07 against the
+Real-browser QA of every published game, the games hub and Daily Review, run 2026-12-08 against the
 committed `site/` (served by `python -m http.server`) in headless Chromium and Firefox via Playwright
 1.65.1 with axe-core 4.14.1 (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). Raw results:
 [qa/qa-results-chromium.json](qa/qa-results-chromium.json),
