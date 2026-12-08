@@ -42,7 +42,7 @@ async function tabUntil(page, predicate, max = 60) {
 
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH || '/usr/sbin/chromium', headless: true, timeout: 30000,
+    executablePath: process.env.CHROMIUM_PATH || (require('fs').existsSync('/usr/sbin/chromium') ? '/usr/sbin/chromium' : undefined), headless: true, timeout: 30000,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
   });
   const page = await browser.newPage();

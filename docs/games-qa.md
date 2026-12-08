@@ -42,15 +42,28 @@ Three-Axis Sorter. Bead Chain Builder has none. Reason and sources per item:
 ## Not covered
 
 - Real screen readers (NVDA/VoiceOver) were not run; axe checks names/roles/states, not speech output.
-- Browser QA is not in CI (needs Chromium + Playwright + axe locally); CI runs build/check/unit tests.
 - Only Chromium was exercised.
 
-## Rerun
+## In CI
+
+The `browser-qa` job in `.github/workflows/site.yml` runs the same Chromium + axe pass and all three
+keyboard walkthroughs on every PR to `main` and on pushes to `main`. It installs pinned
+Playwright 1.65.1 and axe-core 4.14.1 into `$RUNNER_TEMP` (no `package.json` or lockfile is added to the
+repo), caches the Chromium browser download, serves `site/` on `127.0.0.1:8765` and uploads its
+`qa-out` JSON + screenshots as a 7-day artifact. It does not write to `docs/qa` in the checkout and
+runs separately from the fast `check` job, so a browser outage does not block docs-only PRs.
+
+## Rerun locally (same env vars the CI job supplies)
 
 ```sh
+npm install --prefix /tmp/qa playwright@1.65.1 axe-core@4.14.1 --no-save
+npx --prefix /tmp/qa playwright install chromium
 python scripts/build.py
 python -m http.server 8765 --bind 127.0.0.1 --directory site &
-PLAYWRIGHT_MODULE=/path/to/playwright AXE_PATH=/path/to/axe-core/axe.min.js \
-  node tests/qa-browser.cjs http://127.0.0.1:8765 docs/qa
-PLAYWRIGHT_MODULE=/path/to/playwright node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
+export PLAYWRIGHT_MODULE=/tmp/qa/node_modules/playwright
+export AXE_PATH=/tmp/qa/node_modules/axe-core/axe.min.js
+node tests/qa-browser.cjs http://127.0.0.1:8765 qa-out
+node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
+node tests/keyboard-walkthrough-claim-detective.cjs http://127.0.0.1:8765
+node tests/keyboard-walkthrough-games-4-5.cjs http://127.0.0.1:8765
 ```

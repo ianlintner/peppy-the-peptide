@@ -26,3 +26,65 @@ jobs:
           python scripts/build.py
           python scripts/check.py
           git diff --exit-code -- site/
+
+  browser-qa:
+    runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_VERSION: 1.65.1
+      AXE_VERSION: 4.14.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
+      - name: Install pinned Playwright and axe-core outside the checkout
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" \
+            "playwright@${PLAYWRIGHT_VERSION}" "axe-core@${AXE_VERSION}" \
+            --no-save --no-audit --no-fund
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/qa/node_modules/playwright" >> "$GITHUB_ENV"
+          echo "AXE_PATH=$RUNNER_TEMP/qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - name: Install Chromium
+        run: |
+          cd "$RUNNER_TEMP/qa"
+          npx playwright install --with-deps chromium
+      - name: Build site
+        run: python scripts/build.py
+      - name: Start local server
+        run: |
+          nohup python -m http.server 8765 --bind 127.0.0.1 --directory site \
+            > "$RUNNER_TEMP/http.log" 2>&1 &
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/index.html > /dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat "$RUNNER_TEMP/http.log" >&2
+            echo "local server did not become ready" >&2
+            exit 1
+          fi
+      - name: Browser QA (Chromium, axe-core)
+        run: node tests/qa-browser.cjs http://127.0.0.1:8765 "$RUNNER_TEMP/qa-out"
+      - name: Keyboard walkthroughs
+        run: |
+          node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
+          node tests/keyboard-walkthrough-claim-detective.cjs http://127.0.0.1:8765
+          node tests/keyboard-walkthrough-games-4-5.cjs http://127.0.0.1:8765
+      - name: Upload QA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-qa
+          path: ${{ runner.temp }}/qa-out
+          retention-days: 7
+          if-no-files-found: warn

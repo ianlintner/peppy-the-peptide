@@ -56,14 +56,20 @@ async function openPage(browser, viewport, url, opts = {}) {
   if (opts.blockStorage) await context.addInitScript(BLOCK_STORAGE);
   const page = await context.newPage();
   const log = { consoleErrors: [], pageErrors: [], external: [], failed: [] };
-  page.on('console', (m) => { if (m.type() === 'error') log.consoleErrors.push(m.text()); });
+  // The browser's automatic /favicon.ico probe 404s on this site; ignore that one console error,
+  // as the keyboard walkthroughs already ignore the same probe. Other 404s still fail.
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    if (m.text().includes('Failed to load resource') && m.location().url.endsWith('/favicon.ico')) return;
+    log.consoleErrors.push(m.text());
+  });
   page.on('pageerror', (e) => log.pageErrors.push(String(e)));
   page.on('request', (r) => {
     const u = r.url();
     if (!u.startsWith('data:') && !u.startsWith('blob:') && new URL(u).origin !== ORIGIN) log.external.push(u);
   });
-  page.on('requestfailed', (r) => log.failed.push(r.url()));
-  page.on('response', (r) => { if (r.status() >= 400) log.failed.push(`${r.status()} ${r.url()}`); });
+  page.on('requestfailed', (r) => { if (!r.url().endsWith('/favicon.ico')) log.failed.push(r.url()); });
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) log.failed.push(`${r.status()} ${r.url()}`); });
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(300);
   return { context, page, log };
