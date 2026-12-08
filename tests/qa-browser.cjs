@@ -15,7 +15,8 @@
  * mount, a reduced-motion check (no running animation/transition inside games), a storage-blocked
  * run (localStorage getter throws) and a keyboard-only pass per game: Tab into the mount, every
  * enabled control reachable by Tab, then Show answer -> feedback announced -> Next question with
- * Enter only. Writes <out-dir>/qa-results.json and <out-dir>/screenshots/*.png. Exit 1 on failure.
+ * Enter only. Writes <out-dir>/qa-results-<browser>.json and
+ * <out-dir>/<browser>/screenshots/*.png. Exit 1 on failure.
  */
 const fs = require('fs');
 const path = require('path');
