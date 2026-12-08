@@ -29,6 +29,10 @@ jobs:
 
   browser-qa:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     env:
       PLAYWRIGHT_VERSION: 1.65.1
       AXE_VERSION: 4.14.1
@@ -45,7 +49,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
+          key: playwright-${{ matrix.browser }}-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
       - name: Install pinned Playwright and axe-core outside the checkout
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" \
@@ -53,10 +57,10 @@ jobs:
             --no-save --no-audit --no-fund
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/qa/node_modules/playwright" >> "$GITHUB_ENV"
           echo "AXE_PATH=$RUNNER_TEMP/qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
-      - name: Install Chromium
+      - name: Install ${{ matrix.browser }}
         run: |
           cd "$RUNNER_TEMP/qa"
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps "${{ matrix.browser }}"
       - name: Build site
         run: python scripts/build.py
       - name: Start local server
@@ -73,9 +77,10 @@ jobs:
             echo "local server did not become ready" >&2
             exit 1
           fi
-      - name: Browser QA (Chromium, axe-core)
-        run: node tests/qa-browser.cjs http://127.0.0.1:8765 "$RUNNER_TEMP/qa-out"
-      - name: Keyboard walkthroughs
+      - name: Browser QA (${{ matrix.browser }}, axe-core)
+        run: node tests/qa-browser.cjs http://127.0.0.1:8765 "$RUNNER_TEMP/qa-out" --browser=${{ matrix.browser }}
+      - name: Keyboard walkthroughs (Chromium only)
+        if: matrix.browser == 'chromium'
         run: |
           node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
           node tests/keyboard-walkthrough-claim-detective.cjs http://127.0.0.1:8765
@@ -84,7 +89,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-qa
+          name: browser-qa-${{ matrix.browser }}
           path: ${{ runner.temp }}/qa-out
           retention-days: 7
           if-no-files-found: warn

@@ -1,6 +1,7 @@
 {
- "base": "http://127.0.0.1:8799",
- "date": "2026-11-23",
+ "base": "http://127.0.0.1:8765",
+ "browser": "firefox",
+ "date": "2026-12-08",
  "axeTags": [
   "wcag2a",
   "wcag2aa",

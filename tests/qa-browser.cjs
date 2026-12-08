@@ -5,21 +5,25 @@
  * Usage:
  *   python3 -m http.server 8765 --bind 127.0.0.1 --directory site
  *   PLAYWRIGHT_MODULE=/path/to/playwright AXE_PATH=/path/to/axe-core/axe.min.js \
- *     node tests/qa-browser.cjs [base-url] [out-dir]
+ *     node tests/qa-browser.cjs [base-url] [out-dir] [--browser=chromium|firefox]
  *
+ * The optional --browser flag (default chromium) may appear anywhere after the script name;
+ * positional base-url/out-dir arguments keep working. Results and screenshots are labelled
+ * with the browser so runs for different browsers never overwrite each other.
  * Per page and viewport (390px, 1280px) it records: console errors, page errors, any request
  * leaving the local origin, axe-core violations (WCAG 2.x A/AA tags), a screenshot of each game
  * mount, a reduced-motion check (no running animation/transition inside games), a storage-blocked
  * run (localStorage getter throws) and a keyboard-only pass per game: Tab into the mount, every
  * enabled control reachable by Tab, then Show answer -> feedback announced -> Next question with
- * Enter only. Writes <out-dir>/qa-results.json and <out-dir>/screenshots/*.png. Exit 1 on failure.
+ * Enter only. Writes <out-dir>/qa-results-<browser>.json and
+ * <out-dir>/<browser>/screenshots/*.png. Exit 1 on failure.
  */
 const fs = require('fs');
 const path = require('path');
 
-let chromium;
+let playwright;
 try {
-  ({ chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'));
+  playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 } catch (err) {
   console.error('Set PLAYWRIGHT_MODULE to a Playwright installation; require("playwright") failed.');
   throw err;
@@ -27,9 +31,16 @@ try {
 const AXE = process.env.AXE_PATH;
 if (!AXE || !fs.existsSync(AXE)) throw new Error('Set AXE_PATH to axe-core/axe.min.js');
 
-const BASE = process.argv[2] || 'http://127.0.0.1:8765';
-const OUT = process.argv[3] || 'docs/qa';
-const SHOTS = path.join(OUT, 'screenshots');
+const args = process.argv.slice(2);
+const browserArg = args.find((a) => a.startsWith('--browser='));
+if (browserArg && !['--browser=chromium', '--browser=firefox'].includes(browserArg)) {
+  throw new Error('Invalid --browser flag: use --browser=chromium or --browser=firefox');
+}
+const BROWSER = browserArg ? browserArg.slice('--browser='.length) : 'chromium';
+const positional = args.filter((a) => a !== browserArg);
+const BASE = positional[0] || 'http://127.0.0.1:8765';
+const OUT = positional[1] || 'docs/qa';
+const SHOTS = path.join(OUT, BROWSER, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const ORIGIN = new URL(BASE).origin;
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
@@ -194,8 +205,9 @@ async function keyboardPass(page, id) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  const results = { base: BASE, date: new Date().toISOString().slice(0, 10), axeTags: AXE_TAGS,
+  const executablePath = process.env[`${BROWSER.toUpperCase()}_PATH`] || undefined;
+  const browser = await playwright[BROWSER].launch({ executablePath });
+  const results = { base: BASE, browser: BROWSER, date: new Date().toISOString().slice(0, 10), axeTags: AXE_TAGS,
     axeVersion: null, pages: [], failures: [] };
   const fail = (msg) => results.failures.push(msg);
   for (const vp of VIEWPORTS) {
@@ -259,7 +271,9 @@ async function keyboardPass(page, id) {
     }
   }
   await browser.close();
-  fs.writeFileSync(path.join(OUT, 'qa-results.json'), JSON.stringify(results, null, 1) + '\n');
-  console.log(results.failures.length ? `FAIL (${results.failures.length})\n${results.failures.join('\n')}` : 'PASS: all QA checks');
+  fs.writeFileSync(path.join(OUT, `qa-results-${BROWSER}.json`), JSON.stringify(results, null, 1) + '\n');
+  console.log(results.failures.length
+    ? `${BROWSER}: FAIL (${results.failures.length})\n${results.failures.join('\n')}`
+    : `PASS ${BROWSER}: ${results.pages.length} page-views, 0 failures`);
   process.exit(results.failures.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
