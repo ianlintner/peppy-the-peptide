@@ -21,7 +21,7 @@ Open http://localhost:8000/. The site is static HTML/CSS/JS; no client API calls
 
 Each lesson ends with a practice game; `/games/` lists them and `/games/review.html` runs a short Daily Review (spaced retrieval across lessons). Pick Curious, College or Mechanism at any time; nothing is locked, there are no timers or scores, and every game is fully keyboard-playable. Progress stays in this browser's `localStorage` (export/import/reset on the Daily Review page); there is no login, analytics or network call. Items marked **Pending clinical review** are a preview awaiting a qualified reviewer ([review pack](docs/game-content-review.md)).
 
-Authoring: items live in `content/games/<game>.json` (schema: [content/games/SCHEMA.md](content/games/SCHEMA.md)); code layout and where new work belongs: [ARCHITECTURE.md](ARCHITECTURE.md); plan and what shipped: [GAMES-PLAN.md](GAMES-PLAN.md). After changing a flagged item, run `python scripts/content_review.py` (`check.py` fails on a stale pack). Browser QA results and how to rerun them: [docs/games-qa.md](docs/games-qa.md).
+Authoring: items live in `content/games/<game>.json` (schema: [content/games/SCHEMA.md](content/games/SCHEMA.md)); code layout and where new work belongs: [ARCHITECTURE.md](ARCHITECTURE.md); plan and what shipped: [GAMES-PLAN.md](GAMES-PLAN.md). After changing a flagged item, run `python scripts/content_review.py` (`check.py` fails on a stale pack). Browser QA results and how to rerun them: [docs/games-qa.md](docs/games-qa.md). The manual screen-reader checklist is [docs/screen-reader-check.md](docs/screen-reader-check.md) (owner-filled; no results have been run by agents).
 
 ## Production workflow and costs
 
