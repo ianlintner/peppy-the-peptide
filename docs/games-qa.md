@@ -1,8 +1,12 @@
 # Games QA record
 
-Real-browser QA of every published game, the games hub and Daily Review, run 2026-12-08 against the
-committed `site/` (served by `python -m http.server`) in headless Chromium and Firefox via Playwright
-1.65.1 with axe-core 4.14.1 (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). Raw results:
+Real-browser QA of every published game, the games hub and Daily Review, re-run 2026-12-08 against
+main SHA `61f85b3fca35cf59b329fda1221548d2d450b397` — the exact head of the
+[green `Course check` run](https://github.com/ianlintner/peppy-the-peptide/actions/runs/47983705254),
+where `check`, `browser-qa (chromium)` and `browser-qa (firefox)` all succeeded. The site was built
+from that checkout's committed `site/`, served on `127.0.0.1:8765`, and exercised in headless
+Chrome for Testing 159.0.8154.6 and Firefox 159.0 via Playwright 1.65.1 with axe-core 4.14.1 (tags
+`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). Raw results:
 [qa/qa-results-chromium.json](qa/qa-results-chromium.json),
 [qa/qa-results-firefox.json](qa/qa-results-firefox.json); screenshots of each game mount:
 [qa/chromium/screenshots/](qa/chromium/screenshots/) and [qa/firefox/screenshots/](qa/firefox/screenshots/).
@@ -10,9 +14,10 @@ committed `site/` (served by `python -m http.server`) in headless Chromium and F
 ## Result
 
 **PASS** on all 7 pages × 2 viewports (390 px, 1280 px) — 14 page-views per browser — in both
-Chromium and Firefox: course map, the four lessons (six games), games hub, Daily Review. Firefox
-produced no additional axe violations, focus-ring differences, reduced-motion findings or storage
-errors; the Chromium assertions are unchanged.
+Chromium and Firefox: course map, the four lessons (six games), games hub, Daily Review. All
+three keyboard-walkthrough scripts also exited 0 against this same build. Firefox produced no
+additional axe violations, focus-ring differences, reduced-motion findings or storage errors; the
+Chromium assertions are unchanged.
 
 | Check | Method | Result |
 |---|---|---|
@@ -47,9 +52,9 @@ Three-Axis Sorter. Bead Chain Builder has none. Reason and sources per item:
 
 Automated axe checks do not cover speech output. The manual
 [screen-reader checklist (NVDA + Firefox, VoiceOver + Safari)](screen-reader-check.md) lists the
-steps for all six games, the hub and Daily Review; its result rows are **not yet run** and are
-filled with dated evidence by Ian or his assigned tester. No agent has run NVDA or VoiceOver or
-invented results there.
+steps for all six games, the hub and Daily Review; its result rows are owner-filled with dated
+evidence by Ian or his assigned tester. No agent has run NVDA or VoiceOver or invented results
+there.
 
 ## Not covered
 
@@ -69,21 +74,22 @@ added to the repo), caches that browser download under a version+browser key, se
 (`browser-qa-chromium`, `browser-qa-firefox`). The standalone keyboard walkthroughs run in the
 Chromium leg only; the per-game keyboard pass inside `qa-browser.cjs` runs in both legs. The job does
 not write to `docs/qa` in the checkout and runs separately from the fast `check` job, so a browser
-outage does not block docs-only PRs.
+outage does not block docs-only PRs. The run linked at the top is the exact-head CI evidence for the
+SHA recorded above.
 
 ## Rerun locally (same env vars the CI job supplies)
 
 ```sh
-npm install --prefix /tmp/qa playwright@1.65.1 axe-core@4.14.1 --no-save
-npx --prefix /tmp/qa playwright install chromium
-npx --prefix /tmp/qa playwright install firefox
+QA=$(mktemp -d "$TMPDIR/qa-XXXX")
+npm install --prefix "$QA" playwright@1.65.1 axe-core@4.14.1 --no-save
+npx --prefix "$QA" playwright install chromium
+npx --prefix "$QA" playwright install firefox
 python scripts/build.py
 python -m http.server 8765 --bind 127.0.0.1 --directory site &
-export PLAYWRIGHT_MODULE=/tmp/qa/node_modules/playwright
-export AXE_PATH=/tmp/qa/node_modules/axe-core/axe.min.js
-node tests/qa-browser.cjs http://127.0.0.1:8765 qa-out
-PLAYWRIGHT_MODULE=/tmp/qa/node_modules/playwright AXE_PATH=/tmp/qa/node_modules/axe-core/axe.min.js \
-  node tests/qa-browser.cjs http://127.0.0.1:8765 qa-out --browser=firefox
+export PLAYWRIGHT_MODULE="$QA/node_modules/playwright"
+export AXE_PATH="$QA/node_modules/axe-core/axe.min.js"
+node tests/qa-browser.cjs http://127.0.0.1:8765 docs/qa --browser=chromium
+node tests/qa-browser.cjs http://127.0.0.1:8765 docs/qa --browser=firefox
 node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
 node tests/keyboard-walkthrough-claim-detective.cjs http://127.0.0.1:8765
 node tests/keyboard-walkthrough-games-4-5.cjs http://127.0.0.1:8765
