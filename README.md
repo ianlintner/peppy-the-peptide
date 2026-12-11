@@ -2,7 +2,7 @@
 
 A comic-first, source-linked course about peptides and molecular signaling. Four short lessons move from amino-acid chains through insulin/glucagon, the body's GLP-1, and the distinction between hormone and GLP-1 receptor-agonist medicine. Every lesson has two or three original Peppy panels, editable dialogue and alt text, three explanation depths, a metaphor limit, a self-check, and sources.
 
-**Azure site:** https://mango-tree-03457b90f.6.azurestaticapps.net/ (deployment pending; do not treat this as a live course link until verified)
+**Azure site:** https://mango-tree-03457b90f.6.azurestaticapps.net/ (verified live 2026-12-10; deployed from commit `fd1390a`)
 
 ## Local check
 
