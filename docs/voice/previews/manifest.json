@@ -1,0 +1,18 @@
+{
+  "voice_description": "Upbeat, warm, playful cartoon narrator, mid-pitch, quick and bouncy delivery, friendly Southern-tinged folksy cadence, clear diction, kid-friendly science-show energy.",
+  "text": "Howdy, science friends! I'm Peppy the Peptide, and today we're going to snap together tiny building blocks called amino acids, one little bead at a time. Link them up in a chain, give it a twist and a fold, and ta-da! You've got yourself a protein. Ready? Let's go build something wonderful!",
+  "previews": [
+    {
+      "file": "preview-1.mp3",
+      "generated_voice_id": "9Zn9C6WpfeynqbgAIB4p"
+    },
+    {
+      "file": "preview-2.mp3",
+      "generated_voice_id": "5isT0q4rrMug7PUYOZfV"
+    },
+    {
+      "file": "preview-3.mp3",
+      "generated_voice_id": "Pz07UrgK7JGQBNTrIJxf"
+    }
+  ]
+}
