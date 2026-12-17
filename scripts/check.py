@@ -5,7 +5,7 @@ from pathlib import Path
 import hashlib, json, re, sys
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'scripts'))
-import games_data
+import games_data, observatory_check
 site=root/'site'
 class Links(HTMLParser):
     def __init__(self): super().__init__();self.urls=[];self.images=[]
@@ -16,7 +16,7 @@ class Links(HTMLParser):
         if tag=='img':self.images.append(d)
 lessons=[json.loads(p.read_text()) for p in sorted((root/'content').glob('*.json'))]
 assert len(lessons)>=1
-htmls=[site/'index.html',site/'rights.html',site/'games'/'index.html']+[site/'lessons'/f"{x['slug']}.html" for x in lessons]
+htmls=[site/'index.html',site/'rights.html',site/'games'/'index.html',site/'observatory'/'index.html']+[site/'lessons'/f"{x['slug']}.html" for x in lessons]
 for page in htmls:
     assert page.is_file(),page
     text=page.read_text()
@@ -82,12 +82,15 @@ assert {l['slug'] for l in manifest['lessons']}=={l['slug'] for l in lessons}
 assert {g['game'] for g in manifest['games']}=={g['game'] for g in public}
 for rel in ('hub.js','review.js','ui/review-ui.js'):
     assert (site/'games'/rel).is_file(),f'missing {rel}'
-# vendored Preact/hooks/htm: hashes pinned in ARCHITECTURE.md, license files kept
-arch=(root/'ARCHITECTURE.md').read_text()
-for rel in ('preact/preact.mjs','preact/hooks.mjs','htm/htm.mjs'):
-    digest=hashlib.sha256((site/'vendor'/rel).read_bytes()).hexdigest()
-    assert f'`{digest}`' in arch,f'vendor hash for {rel} not pinned in ARCHITECTURE.md'
-assert all((site/'vendor'/d/'LICENSE').is_file() for d in ('preact','htm'))
+# vendored Preact/hooks/htm/three: each path is bound to the SHA-256 in its own ARCHITECTURE.md row (never just 'a digest appears somewhere')
+vendor_problems=observatory_check.verify_vendor(root)
+assert not vendor_problems,'; '.join(vendor_problems)
+assert all((site/'vendor'/d/'LICENSE').is_file() for d in ('preact','htm','three'))
+# --- Observatory: stops data, assets, built page, code budgets ---
+obs_problems=observatory_check.check(site,root/'content')
+if obs_problems:
+    for err in obs_problems:print(f'FAIL observatory: {err}',file=sys.stderr)
+    raise SystemExit(f'{len(obs_problems)} observatory problem(s)')
 # file-size ceiling from ARCHITECTURE.md: hand-written JS/CSS under site/games stays <= 400 lines
 for p in (site/'games').rglob('*'):
     if p.suffix in ('.js','.mjs','.css') and p.relative_to(site/'games').parts[0]!='data':
@@ -110,7 +113,10 @@ for page in site.rglob('*.html'):
     parser=Links();parser.feed(page.read_text())
     for tag,key,url in parser.urls:
         assert tag=='a' or not re.match(r'(https?:)?//',url),f'{page.relative_to(root)}: <{tag} {key}> loads {url} at runtime'
+three_ok,three_bad=observatory_check.three_exempt(root)  # only hash-verified three.js files may skip the scan
+assert not three_bad,'; '.join(three_bad)
 for p in site.rglob('*'):
+    if p in three_ok:continue
     if p.suffix in ('.css','.js','.mjs') and '__tests__' not in p.parts:
         code=XMLNS.sub('',p.read_text())
         assert not re.search(r'https?://\w|url\(\s*["\']?//|@import\s+(url|["\'])',code),f'{p.relative_to(root)} references a network URL'

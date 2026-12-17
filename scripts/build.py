@@ -37,12 +37,13 @@ HAS_GAMES = False  # set by main(): the nav shows "Games" only once a game is pu
 def shell(title, root, body):
     games_link = f'<a href="{root}games/index.html">Games</a>' if HAS_GAMES else ''
     review_link = f'<a href="{root}games/review.html">Daily Review</a>' if HAS_GAMES else ''
-    nav = f'<a href="{root}index.html#course">Course</a>{games_link}{review_link}<a href="{root}index.html#approach">Approach</a><a href="{root}index.html#safety">Safety</a>'
+    obs_link = f'<a href="{root}observatory/index.html">Observatory</a>'
+    nav = f'<a href="{root}index.html#course">Course</a>{games_link}{review_link}{obs_link}<a href="{root}index.html#approach">Approach</a><a href="{root}index.html#safety">Safety</a>'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Peppy the Peptide: sourced, comic-first science lessons from amino-acid sequence to molecular signaling."><title>{E(title)} · Peppy the Peptide</title><link rel="stylesheet" href="{root}styles.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="wrap nav"><a class="brand" href="{root}index.html">PEPPY <span>the peptide</span></a><nav aria-label="Main navigation">{nav}</nav></div></header><main id="main">{body}</main><footer class="site-footer">Peppy the Peptide · Educational satire, not medical advice · Original mascot supplied by Ian Lintner · <a href="{root}rights.html">Art rights and disclosure</a></footer></body></html>'''
 
 def render_index(lessons):
     rows=''.join(f'''<li data-course-lesson="{E(l['slug'])}"><span class="number">{E(l['number'])}</span><div><h3>{E(l['title'])}</h3><p>{E(l['subtitle'])}</p><p class="course-game-progress" data-game-progress="{E(l['slug'])}" aria-live="polite"></p></div><a href="lessons/{E(l['slug'])}.html">Read lesson →</a></li>''' for l in lessons)
-    body=f'''<section class="wrap hero"><div><div class="eyebrow">A comic-first molecular biology classroom</div><h1>Small chain.<br><em>Big character.</em></h1><p class="lede">Follow Peppy from amino-acid chains through hormone signaling and GLP-1. The joke opens the door; sourced explanations carry the lesson.</p><div class="catchphrase">“My personality is sequence-dependent!”</div><div class="actions"><a class="button" href="lessons/{E(lessons[0]['slug'])}.html">Start at lesson 01 ↓</a><a class="button light" href="#course">View course map</a></div></div><div class="cover"><img src="assets/peppy-original.jpg" alt="Peppy, a smiling blue-headed seven-sphere chain in a white lab coat and red sneakers" width="1254" height="1254"></div></section><div class="stripe" aria-hidden="true">SEQUENCE ✦ SHAPE ✦ SIGNAL ✦ EVIDENCE ✦ LIMITS</div><section class="wrap section" id="course"><div class="section-title"><div class="eyebrow">The course</div><h2>One question at a time</h2><p>Each lesson pairs original comic panels with three depths of explanation, a misconception check, and primary sources.</p></div><ol class="course-list">{rows}</ol></section><section class="learning" id="approach"><div class="wrap learning-grid"><div><div class="eyebrow">How to read Peppy</div><h2>Laugh first.<br>Look closer.</h2></div><div><p>At <strong>Curious</strong> depth, learn the central idea. At <strong>College</strong> depth, name the components. At <strong>Mechanism</strong> depth, test where the analogy stops and what evidence a professional would need.</p><p>The images are AI-generated with a consistent Peppy reference. Dialogue, citations, labels and corrections are editable text outside the art. No image on this site is a molecular-structure diagram.</p></div></div></section><section class="science" id="safety"><div class="wrap learning-grid"><div><div class="eyebrow" style="color:var(--gold)">A boundary worth keeping</div><h2>Peppy is not your prescriber.</h2></div><div><p>This is science education and satire, not medical advice, a drug recommendation or a place to buy peptides. Endogenous hormones and manufactured medicines are different subjects. Specific clinical decisions belong with qualified professionals and official drug labeling.</p><p>Detailed treatment comparisons, dosing and claims of efficacy are deliberately out of scope for this MVP. <a href="rights.html">About the art and its rights →</a></p></div></div></section>'''
+    body=f'''<section class="wrap hero"><div><div class="eyebrow">A comic-first molecular biology classroom</div><h1>Small chain.<br><em>Big character.</em></h1><p class="lede">Follow Peppy from amino-acid chains through hormone signaling and GLP-1. The joke opens the door; sourced explanations carry the lesson.</p><div class="catchphrase">“My personality is sequence-dependent!”</div><div class="actions"><a class="button" href="lessons/{E(lessons[0]['slug'])}.html">Start at lesson 01 ↓</a><a class="button light" href="#course">View course map</a></div></div><div class="cover"><img src="assets/peppy-original.jpg" alt="Peppy, a smiling blue-headed seven-sphere chain in a white lab coat and red sneakers" width="1254" height="1254"></div></section><div class="stripe" aria-hidden="true">SEQUENCE ✦ SHAPE ✦ SIGNAL ✦ EVIDENCE ✦ LIMITS</div><section class="wrap section" id="course"><div class="section-title"><div class="eyebrow">The course</div><h2>One question at a time</h2><p>Each lesson pairs original comic panels with three depths of explanation, a misconception check, and primary sources.</p></div><ol class="course-list">{rows}</ol></section><section class="learning" id="approach"><div class="wrap learning-grid"><div><div class="eyebrow">How to read Peppy</div><h2>Laugh first.<br>Look closer.</h2></div><div><p>At <strong>Curious</strong> depth, learn the central idea. At <strong>College</strong> depth, name the components. At <strong>Mechanism</strong> depth, test where the analogy stops and what evidence a professional would need.</p><p>The images are AI-generated with a consistent Peppy reference. Dialogue, citations, labels and corrections are editable text outside the art. No comic panel on this site is a molecular-structure diagram; the Observatory’s 3D views are the only place real structure data appears, drawn in symbolic colors.</p></div></div></section><section class="science" id="safety"><div class="wrap learning-grid"><div><div class="eyebrow" style="color:var(--gold)">A boundary worth keeping</div><h2>Peppy is not your prescriber.</h2></div><div><p>This is science education and satire, not medical advice, a drug recommendation or a place to buy peptides. Endogenous hormones and manufactured medicines are different subjects. Specific clinical decisions belong with qualified professionals and official drug labeling.</p><p>Detailed treatment comparisons, dosing and claims of efficacy are deliberately out of scope for this MVP. <a href="rights.html">About the art and its rights →</a></p></div></div></section>'''
     (SITE/'index.html').write_text(shell('Course', '', body).replace('</body>', '<script type="module" src="games/hub.js"></script></body>'),encoding='utf-8')
 
 def render_games_section(lesson, games, root='../'):
@@ -144,6 +145,38 @@ def render_lesson(l, previous, following, games=()):
     body=f'''<article><div class="wrap lesson-head"><div class="breadcrumbs"><a href="../index.html">Course</a> / {E(l['number'])}</div><div class="eyebrow">Lesson {E(l['number'])}</div><h1>{E(l['title'])}</h1><p class="lede">{E(l['objective'])}</p></div><div class="wrap"><div class="panel-strip" aria-label="Comic panels in reading order">{panels}</div><section class="depth" aria-label="Explanation depth"><div class="eyebrow">Turn the page deeper</div><h2>What the comic means</h2><div class="depth-controls" role="group" aria-label="Select explanation depth"><button type="button" data-select="curious" aria-pressed="true">Curious</button><button type="button" data-select="college" aria-pressed="false">College</button><button type="button" data-select="mechanism" aria-pressed="false">Mechanism</button></div><div class="depth-copy" aria-live="polite">{depth_sections}</div></section></div><section class="learning"><div class="wrap learning-grid"><div><div class="eyebrow">Where the metaphor stops</div><h2>Beads aren't biology.</h2><p>{E(l['metaphor'])}</p></div><div class="check"><h3>Check your understanding</h3><p>{E(l['check_question'])}</p><details><summary>Reveal answer</summary><p>{E(l['check_answer'])}</p></details></div></div></section>{games_html}<section class="wrap section sources" id="sources"><div class="eyebrow">Source shelf</div><h2>Check the science</h2><ol>{sources}</ol><p class="small">Sources support the biology; comic poses and colored beads are illustrative. Educational content is not medical advice.</p></section><div class="wrap next">{prior}{nxt}</div></article><script src="../lesson.js" defer></script>{games_scripts}'''
     (SITE/'lessons'/f"{l['slug']}.html").write_text(shell(l['title'],'../',body),encoding='utf-8')
 
+def _num(v):
+    return f'{v:g}'
+
+def render_observatory(lessons):
+    """Plain-HTML Observatory: every stop is readable without JavaScript; main.js adds the 3D view on demand."""
+    stops = json.loads((CONTENT/'observatory'/'stops.json').read_text(encoding='utf-8'))['stops']
+    titles = {l['slug']: l['title'] for l in lessons}
+    items = ''
+    for s in stops:
+        c = s['camera']
+        cam = ','.join(_num(x) for x in c['position']) + ';' + ','.join(_num(x) for x in c['target'])
+        items += (f'<li id="stop-{E(s["slug"])}" data-model="{E(s["model"])}" data-camera="{cam}" data-fov="{_num(c["fov_deg"])}" '
+                  f'data-near="{_num(c["near"])}" data-far="{_num(c["far"])}"><h2>{E(s["title"])}</h2>'
+                  f'<img src="{E(s["poster"])}" alt="{E(s["poster_alt"])}" width="960" height="540" loading="lazy"><p>{E(s["text"])}</p>'
+                  f'<p class="small obs-credit">Shown: {E(s["shown"])}. Method: {E(s["method"])}. {E(s["caveat"])} Credit: {E(s["credit"])}. '
+                  f'<a href="{E(s["source"]["url"])}" target="_blank" rel="noopener">{E(s["source"]["title"])}</a></p>'
+                  f'<p class="small"><a href="../lessons/{E(s["lesson"])}.html">Lesson: {E(titles[s["lesson"]])}</a></p></li>')
+    buttons = ''.join(f'<button type="button" id="obs-{i}">{label}</button>' for i, label in (
+        ('prev', 'Previous stop'), ('next', 'Next stop'), ('left', 'Rotate left'), ('right', 'Rotate right'),
+        ('in', 'Zoom in'), ('out', 'Zoom out'), ('reset', 'Reset view'), ('close', 'Close 3D view')))
+    body = (f'<section class="wrap observatory" id="observatory"><div class="eyebrow">Real structures, symbolic colors</div><h1>The Observatory</h1>'
+            f'<p class="lede">Three published structures of GLP-1, from the lone peptide to the full receptor. Read the stops below, or open the 3D view and turn each one yourself. Educational, not medical advice.</p>'
+            f'<ol id="obs-stops">{items}</ol>'
+            f'<button type="button" class="button" id="obs-explore">Explore in 3D</button>'
+            f'<p id="obs-status" role="status" aria-live="polite"></p>'
+            f'<div id="obs-stage" hidden><canvas id="obs-canvas" aria-hidden="true"></canvas>'
+            f'<div role="group" aria-label="3D view controls">{buttons}</div></div></section>'
+            f'<script type="module" src="main.js"></script>')
+    (SITE/'observatory').mkdir(exist_ok=True)
+    (SITE/'observatory'/'index.html').write_text(
+        shell('Observatory', '../', body).replace('</head>', '<link rel="stylesheet" href="observatory.css"></head>'), encoding='utf-8')
+
 def main():
     global HAS_GAMES
     lessons=load_lessons()
@@ -152,6 +185,7 @@ def main():
     render_index(lessons)
     for i,lesson in enumerate(lessons): render_lesson(lesson,lessons[i-1] if i else None,lessons[i+1] if i+1<len(lessons) else None,games)
     render_games_hub(lessons, games)
+    render_observatory(lessons)
     write_game_data(games)
     print(f'Built {len(lessons)} lesson(s) and {len(games)} public game(s) in {SITE}')
 if __name__=='__main__': main()
