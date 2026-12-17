@@ -102,6 +102,11 @@
      "note": "Insulin A chain (90-110) and B chain (25-54) sequences",
      "title": "UniProt P01308 (Insulin) — A and B chains",
      "url": "https://www.uniprot.org/uniprotkb/P01308/entry"
+    },
+    {
+     "note": "20 types of amino acids in proteins, linked by peptide bonds (NCBI Bookshelf; accessed 2026-12-17)",
+     "title": "Alberts et al., Molecular Biology of the Cell, 4th ed. — The Shape and Structure of Proteins",
+     "url": "https://www.ncbi.nlm.nih.gov/books/NBK26830/"
     }
    ],
    "title": "Chains with character"

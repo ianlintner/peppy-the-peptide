@@ -20,6 +20,7 @@
   "sources": [
     {"title": "NHGRI Talking Glossary — Peptide", "url": "https://www.genome.gov/genetics-glossary/Peptide", "note": "Definition, peptide bonds and chain analogy"},
     {"title": "UniProt P01275 (Pro-glucagon) — GLP-1(7-36) residues 98-127", "url": "https://www.uniprot.org/uniprotkb/P01275/entry", "note": "GLP-1 and glucagon fragment sequences and feature locations"},
-    {"title": "UniProt P01308 (Insulin) — A and B chains", "url": "https://www.uniprot.org/uniprotkb/P01308/entry", "note": "Insulin A chain (90-110) and B chain (25-54) sequences"}
+    {"title": "UniProt P01308 (Insulin) — A and B chains", "url": "https://www.uniprot.org/uniprotkb/P01308/entry", "note": "Insulin A chain (90-110) and B chain (25-54) sequences"},
+    {"title": "Alberts et al., Molecular Biology of the Cell, 4th ed. — The Shape and Structure of Proteins", "url": "https://www.ncbi.nlm.nih.gov/books/NBK26830/", "note": "20 types of amino acids in proteins, linked by peptide bonds (NCBI Bookshelf; accessed 2026-12-17)"}
   ]
 }
