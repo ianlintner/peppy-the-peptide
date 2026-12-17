@@ -15,7 +15,8 @@
  * mount, a reduced-motion check (no running animation/transition inside games), a storage-blocked
  * run (localStorage getter throws) and a keyboard-only pass per game: Tab into the mount, every
  * enabled control reachable by Tab, then Show answer -> feedback announced -> Next question with
- * Enter only. Writes <out-dir>/qa-results-<browser>.json and
+ * Enter only. Every page must also make zero requests to /vendor/three/ or *.glb on load (Observatory lazy load).
+ * Writes <out-dir>/qa-results-<browser>.json and
  * <out-dir>/<browser>/screenshots/*.png. Exit 1 on failure.
  */
 const fs = require('fs');
@@ -54,6 +55,7 @@ const PAGES = [
   { name: 'hormone-and-medicine', path: '/lessons/hormone-and-medicine.html' },
   { name: 'games-hub', path: '/games/index.html', shot: '#games-hub' },
   { name: 'daily-review', path: '/games/review.html', shot: '#review' },
+  { name: 'observatory', path: '/observatory/index.html', shot: '#observatory' },
 ];
 
 const BLOCK_STORAGE = `(() => {
@@ -66,7 +68,7 @@ async function openPage(browser, viewport, url, opts = {}) {
   const context = await browser.newContext({ viewport, reducedMotion: opts.reducedMotion || 'no-preference' });
   if (opts.blockStorage) await context.addInitScript(BLOCK_STORAGE);
   const page = await context.newPage();
-  const log = { consoleErrors: [], pageErrors: [], external: [], failed: [] };
+  const log = { consoleErrors: [], pageErrors: [], external: [], failed: [], heavy: [] };
   // The browser's automatic /favicon.ico probe 404s on this site; ignore that one console error,
   // as the keyboard walkthroughs already ignore the same probe. Other 404s still fail.
   page.on('console', (m) => {
@@ -77,6 +79,8 @@ async function openPage(browser, viewport, url, opts = {}) {
   page.on('pageerror', (e) => log.pageErrors.push(String(e)));
   page.on('request', (r) => {
     const u = r.url();
+    // Lazy-load proof: no vendored three.js and no GLB may be requested before "Explore in 3D" (this script never presses it).
+    if (/\/vendor\/three\//.test(u) || /\.glb(\?|$)/.test(u)) log.heavy.push(u);
     if (!u.startsWith('data:') && !u.startsWith('blob:') && new URL(u).origin !== ORIGIN) log.external.push(u);
   });
   page.on('requestfailed', (r) => { if (!r.url().endsWith('/favicon.ico')) log.failed.push(r.url()); });
@@ -116,7 +120,7 @@ async function movingUnderReduce(page) {
   return page.evaluate(() => {
     const secs = (v) => Math.max(...v.split(',').map((s) => parseFloat(s) * (s.trim().endsWith('ms') ? 0.001 : 1) || 0));
     const out = [];
-    for (const el of document.querySelectorAll('.game-mount *, #review *, #games-hub *')) {
+    for (const el of document.querySelectorAll('.game-mount *, #review *, #games-hub *, #observatory *')) {
       const cs = getComputedStyle(el);
       const anim = cs.animationName !== 'none' && secs(cs.animationDuration) > 0.01;
       const trans = secs(cs.transitionDuration) > 0.01;
@@ -254,6 +258,7 @@ async function keyboardPass(page, id) {
       const tag = `${p.name}@${vp.width}`;
       if (log.consoleErrors.length || log.pageErrors.length) fail(`${tag}: console/page errors`);
       if (log.external.length) fail(`${tag}: external requests ${log.external.join(', ')}`);
+      if (log.heavy.length) fail(`${tag}: three.js/GLB requested before Explore in 3D: ${log.heavy.join(', ')}`);
       if (log.failed.length) fail(`${tag}: failed requests ${log.failed.join(', ')}`);
       if (entry.axe.length) fail(`${tag}: axe violations ${entry.axe.map((v) => v.id).join(', ')}`);
       if (entry.reducedMotionMoving.length) fail(`${tag}: motion under reduce: ${entry.reducedMotionMoving.slice(0, 3).join(', ')}`);

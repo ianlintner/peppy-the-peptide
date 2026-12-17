@@ -85,6 +85,7 @@ jobs:
           node tests/keyboard-walkthrough.cjs http://127.0.0.1:8765
           node tests/keyboard-walkthrough-claim-detective.cjs http://127.0.0.1:8765
           node tests/keyboard-walkthrough-games-4-5.cjs http://127.0.0.1:8765
+          node tests/keyboard-walkthrough-observatory.cjs http://127.0.0.1:8765
       - name: Upload QA artifacts
         if: always()
         uses: actions/upload-artifact@v4

@@ -74,17 +74,25 @@ PLAYWRIGHT_MODULE=/tmp/qa/node_modules/playwright AXE_PATH=/tmp/qa/node_modules/
 
 ## Vendored dependencies
 
-No npm at build or runtime; files were taken from the official npm tarballs and are not edited, except: `//# sourceMappingURL` comment removed (no `.map` is shipped) and, in `hooks.mjs`, the bare import `"preact"` rewritten to `"./preact.mjs"` so browsers resolve it without an import map. Both changes are one-line and reproducible from the tarball.
+No npm at build or runtime; files were taken from the official npm tarballs and are not edited, except the three.js import rewrite described below and: `//# sourceMappingURL` comment removed (no `.map` is shipped) and, in `hooks.mjs`, the bare import `"preact"` rewritten to `"./preact.mjs"` so browsers resolve it without an import map. Both changes are one-line and reproducible from the tarball.
 
-| File | Package | Version | Source | License | SHA-256 (as committed) |
-|---|---|---|---|---|---|
-| `site/vendor/preact/preact.mjs` | preact | 11.1.0 | `dist/preact.mjs` in https://registry.npmjs.org/preact/-/preact-11.1.0.tgz (repo: https://github.com/preactjs/preact) | MIT (`site/vendor/preact/LICENSE`) | `4902aa69508f92cf9c2a9b7a03a34ca871e335266c318bd2d3bd950519fe67d8` |
-| `site/vendor/preact/hooks.mjs` | preact | 11.1.0 | `hooks/dist/hooks.mjs` in the same tarball | MIT | `49cf2c5c366955fd4ce701a4c929d50cffaa4551fdd89632a2a446f5db7db638` |
-| `site/vendor/htm/htm.mjs` | htm | 3.1.1 | `dist/htm.mjs` in https://registry.npmjs.org/htm/-/htm-3.1.1.tgz (repo: https://github.com/developit/htm) | Apache-2.0 (`site/vendor/htm/LICENSE`) | `ab33dd3f38059b9be4d5f5350128eefb2356639c4e0bbe9d9e8b3ba75847e9e4` |
+| File | Package | Version | Source | License | SHA-256 (as committed) | Upstream SHA-256 (reference only; never accepted) |
+|---|---|---|---|---|---|---|
+| `site/vendor/preact/preact.mjs` | preact | 11.1.0 | `dist/preact.mjs` in https://registry.npmjs.org/preact/-/preact-11.1.0.tgz (repo: https://github.com/preactjs/preact) | MIT (`site/vendor/preact/LICENSE`) | `4902aa69508f92cf9c2a9b7a03a34ca871e335266c318bd2d3bd950519fe67d8` | prefix `25288b8d…b5` only |
+| `site/vendor/preact/hooks.mjs` | preact | 11.1.0 | `hooks/dist/hooks.mjs` in the same tarball | MIT | `49cf2c5c366955fd4ce701a4c929d50cffaa4551fdd89632a2a446f5db7db638` | prefix `24231102…b` only |
+| `site/vendor/htm/htm.mjs` | htm | 3.1.1 | `dist/htm.mjs` in https://registry.npmjs.org/htm/-/htm-3.1.1.tgz (repo: https://github.com/developit/htm) | Apache-2.0 (`site/vendor/htm/LICENSE`) | `ab33dd3f38059b9be4d5f5350128eefb2356639c4e0bbe9d9e8b3ba75847e9e4` | unchanged from committed |
+| `site/vendor/three/build/three.core.js` | three | 0.187.0 | `build/three.core.js` in https://registry.npmjs.org/three/-/three-0.187.0.tgz (repo: https://github.com/mrdoob/three.js) | MIT (`site/vendor/three/LICENSE`) | `613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578` | unchanged from committed |
+| `site/vendor/three/build/three.module.js` | three | 0.187.0 | `build/three.module.js`, same tarball | MIT | `104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341` | unchanged from committed |
+| `site/vendor/three/examples/jsm/loaders/GLTFLoader.js` | three | 0.187.0 | `examples/jsm/loaders/GLTFLoader.js`, same tarball | MIT | `008ec07cc51409a175fe6f9e24d9998a97069e1de0a42298cd9fdad93bf2bc22` | `532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1` |
+| `site/vendor/three/examples/jsm/utils/BufferGeometryUtils.js` | three | 0.187.0 | `examples/jsm/utils/BufferGeometryUtils.js`, same tarball | MIT | `fa8b3930d2c5bc6366516c636dee51fedcaecf51bfd3c245b350bda655fe194b` | `7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7` |
+| `site/vendor/three/examples/jsm/utils/SkeletonUtils.js` | three | 0.187.0 | `examples/jsm/utils/SkeletonUtils.js`, same tarball | MIT | `9e53f7de94e1a632b88113536c1c404e243dac973bad2e8e6d514ff49b569e65` | `b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f` |
+| `site/vendor/three/examples/jsm/controls/OrbitControls.js` | three | 0.187.0 | `examples/jsm/controls/OrbitControls.js`, same tarball | MIT | `c7980ea949c527a829cf7416afa8f4dcf50aff31079685e6827d188d3635cc34` | `e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c` |
 
-Upstream tarball SHA-256: `preact-11.1.0.tgz` `7c5d702f331e7b7fc76e525a85515759fc55141a9dcb94687508a0935ce01db9`; `htm-3.1.1.tgz` `2425b9bee11409177bcabc7f32e319926fc6690c1701c0b257c88bdff2d5ba90`. Unmodified upstream `preact.mjs` was `25288b8d…b5`, `hooks.mjs` `24231102…b`, `htm.mjs` unchanged.
+Upstream tarball SHA-256: `preact-11.1.0.tgz` `7c5d702f331e7b7fc76e525a85515759fc55141a9dcb94687508a0935ce01db9`; `htm-3.1.1.tgz` `2425b9bee11409177bcabc7f32e319926fc6690c1701c0b257c88bdff2d5ba90`; `three-0.187.0.tgz` `ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728` (npm integrity `sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==`).
 
-`scripts/check.py` and `site/games/engine/__tests__/vendor.test.js` fail if a vendored file's hash is not pinned in this table. To upgrade: replace the files from the new tarball, reapply the two edits above, update this table, and say so in the PR.
+The three.js edit: in each of the four add-on files (`GLTFLoader.js`, `BufferGeometryUtils.js`, `SkeletonUtils.js`, `OrbitControls.js`) the single import line ending `} from 'three';` becomes `} from '../../../build/three.module.js';` so browsers resolve it without an import map. Nothing else changes; `three.core.js` and `three.module.js` are byte-identical to upstream, and `site/vendor/three/LICENSE` is upstream's MIT text. Three of the six files (`three.core.js`, `three.module.js`, `GLTFLoader.js`) contain URL text in comments and messages, so `scripts/check.py` skips its network-URL scan for a file under `site/vendor/three/` only when that file's SHA-256 matches its row here, and fails any other file in that folder.
+
+**Path-bound pins.** `scripts/check.py` (through `scripts/observatory_check.py`) and `site/games/engine/__tests__/vendor.test.js` read only the "SHA-256 (as committed)" column and compare each vendored file's hash with the cell in *its own row*. A digest that appears elsewhere in this document (including the upstream column, or another file's row) does not satisfy the check, so substituting an unpatched upstream file fails. To upgrade: replace the files from the new tarball, reapply the edits above, update both hash columns, and say so in the PR.
 
 Usage: `import { h, render } from '../../vendor/preact/preact.mjs'; import { useState } from '../../vendor/preact/hooks.mjs'; import htm from '../../vendor/htm/htm.mjs'; const html = htm.bind(h);`
 

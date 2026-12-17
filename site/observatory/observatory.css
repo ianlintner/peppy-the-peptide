@@ -1,0 +1,22 @@
+/* Observatory page: the stops are plain content; the 3D stage is an optional layer on top. */
+.observatory{padding-block:50px 70px}
+.observatory .lede{max-width:760px}
+#obs-stops{list-style:none;margin:30px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+#obs-stops>li{background:var(--white);border:var(--line);box-shadow:5px 5px 0 var(--blue);padding:16px;display:flex;flex-direction:column;gap:10px}
+#obs-stops h2{margin:0;font-size:24px}
+#obs-stops img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:2px solid var(--ink);background:#0b1e3a}
+#obs-stops p{margin:0}
+#obs-stops .obs-credit{overflow-wrap:anywhere}
+#obs-stops li>p.small:last-child{margin-top:auto}
+#obs-explore{min-height:44px;cursor:pointer}
+#obs-status{min-height:1.5em;margin:14px 0;font-weight:700}
+#obs-stage{border:var(--line);box-shadow:6px 6px 0 var(--gold);background:#0b1e3a;margin-top:10px;max-width:960px}
+#obs-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none;background:#0b1e3a}
+#obs-stage[data-state=loading] #obs-canvas{opacity:.35}
+#obs-stage [role=group]{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--paper);border-top:var(--line)}
+#obs-stage button{min-height:44px;min-width:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--white);color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+#obs-stage button:hover:not(:disabled){background:var(--gold)}
+#obs-stage button:disabled{opacity:.55;cursor:not-allowed}
+#obs-stage button:focus-visible,#obs-explore:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:550px){.observatory{padding-block:35px 50px}#obs-stage [role=group]{gap:6px;padding:8px}#obs-stage button{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){#obs-stage *,#obs-stops *{transition:none!important;animation:none!important}}

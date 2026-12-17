@@ -1,0 +1,70 @@
+{
+  "stops": [
+    {
+      "slug": "glp1-alone",
+      "pdb": "1D0R",
+      "title": "GLP-1 on its own",
+      "lesson": "endogenous-glp1",
+      "model": "models/1D0R.glb",
+      "poster": "posters/1D0R.webp",
+      "poster_alt": "Gold beads on a dark blue grid trace the short, curving chain of the GLP-1 peptide drawn alone.",
+      "shown": "Chain A, model 1 of 20",
+      "method": "Solution NMR, peptide in a trifluoroethanol and water mixture",
+      "camera": {
+        "position": [0.016, 0.113, 0.58],
+        "target": [0.016, -0.007, 0.0],
+        "fov_deg": 35.0,
+        "near": 0.01,
+        "far": 100.0
+      },
+      "text": "This is the GLP-1 message by itself: a short chain of amino acids with no partner. The solvent used for this measurement nudges the chain toward a helix, so the shape shows one likely pose, not a rigid object. Each bead is one amino acid.",
+      "caveat": "Colors are symbolic, and a flexible peptide in the body is not frozen in one pose.",
+      "credit": "Chang, Keller, Bjorn and Led, RCSB PDB",
+      "source": {"title": "RCSB PDB entry 1D0R", "url": "https://www.rcsb.org/structure/1D0R"}
+    },
+    {
+      "slug": "glp1-meets-receptor",
+      "pdb": "3IOL",
+      "title": "GLP-1 meets its receptor's outer domain",
+      "lesson": "endogenous-glp1",
+      "model": "models/3IOL.glb",
+      "poster": "posters/3IOL.webp",
+      "poster_alt": "A blue ribbon fold, the receptor's outer domain, with a diagonal string of gold beads, the GLP-1 peptide, lying across it.",
+      "shown": "Chains A and B",
+      "method": "X-ray crystallography, 2.1 angstrom resolution",
+      "camera": {
+        "position": [0.98, 0.1, -0.38],
+        "target": [0.037, -0.036, -0.036],
+        "fov_deg": 35.0,
+        "near": 0.01,
+        "far": 100.0
+      },
+      "text": "The same peptide, now bound to the outside part of its receptor. The receptor is the blue ribbon and the peptide is the gold beads lying in a groove on its surface. Shape matters here: the receptor recognizes the peptide partly by how the two fit together.",
+      "caveat": "Colors are symbolic. Only the receptor's outer domain was crystallized, not the whole receptor.",
+      "credit": "Underwood and colleagues, RCSB PDB",
+      "source": {"title": "RCSB PDB entry 3IOL", "url": "https://www.rcsb.org/structure/3IOL"}
+    },
+    {
+      "slug": "glp1-full-receptor",
+      "pdb": "6X18",
+      "title": "GLP-1 inside the full receptor",
+      "lesson": "endogenous-glp1",
+      "model": "models/6X18.glb",
+      "poster": "posters/6X18.webp",
+      "poster_alt": "A blue ribbon receptor spanning the picture with a short gold bead chain tucked into its upper opening.",
+      "shown": "Chains P (peptide) and R (receptor)",
+      "method": "Cryo-electron microscopy, with the receptor's partner proteins left out of this view",
+      "camera": {
+        "position": [1.38, 0.15, -0.27],
+        "target": [0.018, -0.028, -0.05],
+        "fov_deg": 35.0,
+        "near": 0.01,
+        "far": 100.0
+      },
+      "text": "Here the peptide sits in the opening of the whole receptor, which spans the cell membrane. This is the contact that starts a signal inside the cell. The partner proteins that were bound to the receptor in the experiment are hidden so the peptide and receptor are easy to see.",
+      "caveat": "Colors are symbolic, and the cell membrane is not drawn.",
+      "credit": "Zhang, Belousoff and colleagues, RCSB PDB",
+      "source": {"title": "RCSB PDB entry 6X18", "url": "https://www.rcsb.org/structure/6X18"}
+    }
+  ]
+}
