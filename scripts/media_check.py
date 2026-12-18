@@ -103,8 +103,11 @@ def captions(text, seconds):
 def asset(site, name, suffix, limit):
     if not isinstance(name, str) or not re.fullmatch(r'video/[a-z0-9][a-z0-9_-]*\.' + suffix, name):
         raise ValueError(f'invalid video asset path: {name!r}')
+    site = site.resolve()
     file = site / 'assets' / name
-    if file.resolve() != file or not file.is_file() or not 0 < file.stat().st_size <= limit:
+    # Resolve the whole path (intermediate symlinked directories included) and require it stays under site.
+    if (file.resolve() != file or not file.resolve().is_relative_to(site) or not file.is_file()
+            or not 0 < file.stat().st_size <= limit):
         raise ValueError(f'{name}: missing, symlinked, empty or over {limit} bytes')
     return file
 
@@ -120,6 +123,8 @@ def check(site_dir, content_dir):
             continue
         try:
             v = lesson['video']
+            if not isinstance(v, dict):
+                raise ValueError('video must be an object')
             seconds = v['duration_s']
             if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
                 raise ValueError('invalid duration_s')
@@ -137,6 +142,6 @@ def check(site_dir, content_dir):
                 if rx.search(' '.join(copy)):
                     raise ValueError('dose or product name in video copy')
             check_mp4(asset(site, v['src'], 'mp4', 10_000_000).read_bytes(), seconds)
-        except (KeyError, TypeError, ValueError, OSError, OverflowError) as exc:
+        except (KeyError, TypeError, ValueError, OSError, OverflowError, IndexError, AttributeError) as exc:
             errors.append(f'{path.name}: video: {exc}')
     return errors
