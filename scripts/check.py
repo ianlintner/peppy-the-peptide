@@ -5,13 +5,16 @@ from pathlib import Path
 import hashlib, json, re, sys
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'scripts'))
-import games_data, observatory_check
+import games_data, observatory_check, media_check
 site=root/'site'
+media_errors = media_check.check(site, root/'content')
+if media_errors:
+    raise SystemExit('\n'.join(media_errors))
 class Links(HTMLParser):
     def __init__(self): super().__init__();self.urls=[];self.images=[]
     def handle_starttag(self,tag,attrs):
         d=dict(attrs)
-        for k in ('href','src'):
+        for k in ('href','src','poster'):
             if k in d:self.urls.append((tag,k,d[k]))
         if tag=='img':self.images.append(d)
 lessons=[json.loads(p.read_text()) for p in sorted((root/'content').glob('*.json'))]
