@@ -4,6 +4,29 @@
   "title": "Chains with character",
   "subtitle": "What a peptide is—and what Peppy's bead body leaves out.",
   "objective": "Identify amino acids, peptide bonds and sequence without mistaking a cartoon for a chemical structure.",
+  "video": {
+    "title": "Small chain, big character",
+    "src": "video/foundations-pilot.mp4",
+    "poster": "video/foundations-pilot.webp",
+    "captions": "video/foundations-pilot.vtt",
+    "duration_s": 73.59,
+    "poster_alt": "Peppy, a smiling blue-headed chain of colored beads in a white lab coat, raises both hands in a cartoon chemistry lab",
+    "credits": "Episode 1 of Peppy the Peptide. Animated with Blender from an original synthetic cast; narration by an original designed ElevenLabs voice (no real person is imitated); English captions and transcript included. Beads and links are a cartoon metaphor, not atomic structures.",
+    "transcript": [
+      "Hey! Get back here! Gotcha. Now, where'd you go?",
+      "See, each of these beads stands for an amino acid. Those little links are peptide bonds. Put 'em together in a short chain and you've got a peptide. Like me.",
+      "Now watch what happens when I switch up the order. Same beads, new sequence, brand new shape!",
+      "Shift 'em one way, and boom! Heavy duty muscle power!",
+      "Stretch 'em long and lean, and I'm built for the marathon! Keep those knees up!",
+      "Tweak the sequence again, and according to my calculations, the structure folds right into place.",
+      "Oh, darling! One tiny twist and suddenly I'm dressed for the gala!",
+      "Fold it just right, and doctor's orders: sequence sets the shape, and shape sets the job. Now let's inspect a real one.",
+      "Here, take a look at one your body makes. It's called GLP-1. This form has thirty amino acids. Imagine trying to put all thirty back in the right order.",
+      "Now suppose you could pick any of twenty amino acids for each spot. How many different sequences could you make?",
+      "That's more than a one with thirty-nine zeros after it. And I just went through five costumes!",
+      "My personality is sequence dependent!"
+    ]
+  },
   "panels": [
     {"image": "peppy-classroom-001.webp", "alt": "Peppy stands by an easel showing a symbolic four-bead chain", "label": "THE CAST", "dialogue": "I’m Peppy. Each bead stands in for an amino acid.", "note": "Beads are a visual metaphor, not atomic structures."},
     {"image": "peppy-bond-002.webp", "alt": "Peppy gestures to two short symbolic bead chains on a table", "label": "THE LINK", "dialogue": "The chain gets longer when residues are joined.", "note": "Pegs symbolize peptide bonds; the chemistry does not work by snapping pegs together."},
